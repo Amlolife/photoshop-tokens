@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AmloGen - Photoshop Plugin Tokens</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            color: white;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #00d4ff, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0a0a0;
+            margin-bottom: 20px;
+        }
+
+        .description {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .token-packages {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .package {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .package:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 212, 255, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 212, 255, 0.2);
+        }
+
+        .package.popular {
+            border-color: #7c3aed;
+            background: rgba(124, 58, 237, 0.1);
+        }
+
+        .package.popular::before {
+            content: "MOST POPULAR";
+            position: absolute;
+            top: 15px;
+            right: -30px;
+            background: #7c3aed;
+            color: white;
+            padding: 5px 40px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            transform: rotate(45deg);
+        }
+
+        .package-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #00d4ff;
+        }
+
+        .token-count {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        .price {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #7c3aed;
+        }
+
+        .price-rupiah {
+            font-size: 1rem;
+            color: #a0a0a0;
+            margin-bottom: 20px;
+        }
+
+        .buy-button {
+            background: linear-gradient(45deg, #00d4ff, #7c3aed);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .buy-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .buy-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .instructions h3 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .instructions ol {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            color: #e0e0e0;
+        }
+
+        .token-display {
+            background: rgba(0, 212, 255, 0.1);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            display: none;
+        }
+
+        .token-display.show {
+            display: block;
+        }
+
+        .token-code {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 212, 255, 0.5);
+            border-radius: 10px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            color: #00d4ff;
+            margin: 20px 0;
+            word-break: break-all;
+            user-select: all;
+        }
+
+        .copy-button {
+            background: #7c3aed;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .copy-button:hover {
+            background: #6d28d9;
+            transform: scale(1.05);
+        }
+
+        .success-message {
+            color: #10b981;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #00d4ff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #a0a0a0;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .token-packages {
+                grid-template-columns: 1fr;
+            }
+            
+            .logo {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">AmloGen</div>
+            <div class="subtitle">Photoshop Plugin Token Purchase</div>
+            <div class="description">
+                🎨 Purchase tokens to use the AmloGen AI generation plugin in Photoshop.<br>
+                Each AI generation costs 1 token. Get started with our affordable packages below.
+            </div>
+        </div>
+
+        <div class="token-packages">
+            <div class="package">
+                <div class="package-title">Starter</div>
+                <div class="token-count">1</div>
+                <div class="price">2,000</div>
+                <div class="price-rupiah">IDR</div>
+                <button class="buy-button" onclick="purchaseTokens(1, 2000)">Buy Now</button>
+            </div>
+
+            <div class="package">
+                <div class="package-title">Basic</div>
+                <div class="token-count">25</div>
+                <div class="price">39,000</div>
+                <div class="price-rupiah">IDR (Save 11,000)</div>
+                <button class="buy-button" onclick="purchaseTokens(25, 39000)">Buy Now</button>
+            </div>
+
+            <div class="package popular">
+                <div class="package-title">Popular</div>
+                <div class="token-count">50</div>
+                <div class="price">69,000</div>
+                <div class="price-rupiah">IDR (Save 31,000)</div>
+                <button class="buy-button" onclick="purchaseTokens(50, 69000)">Buy Now</button>
+            </div>
+
+            <div class="package">
+                <div class="package-title">Premium</div>
+                <div class="token-count">75</div>
+                <div class="price">95,000</div>
+                <div class="price-rupiah">IDR (Save 55,000)</div>
+                <button class="buy-button" onclick="purchaseTokens(75, 95000)">Buy Now</button>
+            </div>
+
+            <div class="package">
+                <div class="package-title">Pro</div>
+                <div class="token-count">100</div>
+                <div class="price">119,000</div>
+                <div class="price-rupiah">IDR (Save 81,000)</div>
+                <button class="buy-button" onclick="purchaseTokens(100, 119000)">Buy Now</button>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h3>🎯 How to Use Your Tokens</h3>
+            <ol>
+                <li><strong>Purchase tokens</strong> using any package above</li>
+                <li><strong>Complete payment</strong> through our secure payment system</li>
+                <li><strong>Receive your token code</strong> (displayed below after purchase)</li>
+                <li><strong>Use in Photoshop</strong> - Run the AmloGen script and enter your token code</li>
+                <li><strong>Start creating</strong> - Each AI generation costs 1 token</li>
+            </ol>
+        </div>
+
+        <div class="token-display" id="tokenDisplay">
+            <h3>🎉 Purchase Successful!</h3>
+            <p>Your token code is ready. Copy it and use it in your Photoshop plugin:</p>
+            <div class="token-code" id="tokenCode"></div>
+            <button class="copy-button" onclick="copyToken()">📋 Copy Token</button>
+            <div class="success-message" id="copyMessage"></div>
+        </div>
+
+        <div class="footer">
+            <p>© 2024 AmloGen. Secure payment processing powered by Mayar.</p>
+            <p>For support, contact: support@amlogen.site</p>
+        </div>
+    </div>
+
+    <script>
+        let currentToken = '';
+        let currentTokens = 0;
+
+        async function purchaseTokens(tokenCount, price) {
+            const button = event.target;
+            const originalText = button.textContent;
+            
+            // Disable button and show loading
+            button.disabled = true;
+            button.innerHTML = '<span class="loading"></span>Processing...';
+
+            try {
+                // Create customer data
+                const customerData = {
+                    name: 'Photoshop User',
+                    email: 'photoshop@amlogen.site',
+                    mobile: '+628000000000'
+                };
+
+                // Create invoice
+                const invoice = await createInvoice(customerData, tokenCount, price);
+                
+                if (invoice.paymentUrl) {
+                    // Open payment page
+                    window.open(invoice.paymentUrl, '_blank');
+                    
+                    // Poll for payment status
+                    await pollPaymentStatus(invoice.id, tokenCount);
+                } else {
+                    throw new Error('No payment URL received');
+                }
+            } catch (error) {
+                console.error('Purchase error:', error);
+                showError('Purchase failed. Please try again.');
+            } finally {
+                // Re-enable button
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        }
+
+        async function createInvoice(customerData, tokenCount, price) {
+            const response = await fetch('https://amlogen-b481c.web.app/api/mayar/create', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name: customerData.name,
+                    email: customerData.email,
+                    mobile: customerData.mobile,
+                    description: `${tokenCount} AmloGen Tokens`,
+                    items: [{
+                        quantity: 1,
+                        rate: price,
+                        description: `${tokenCount} AmloGen Tokens for Photoshop Plugin`
+                    }],
+                    redirectUrl: window.location.href
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to create invoice');
+            }
+
+            return await response.json();
+        }
+
+        async function pollPaymentStatus(invoiceId, tokenCount) {
+            const maxAttempts = 30; // 5 minutes (10 second intervals)
+            let attempts = 0;
+
+            while (attempts < maxAttempts) {
+                try {
+                    const invoice = await getInvoice(invoiceId);
+                    const status = invoice?.status || invoice?.data?.status || invoice?.payment_status;
+                    
+                    if ((status || '').toString().toLowerCase() === 'paid') {
+                        // Payment successful, generate token
+                        await generateToken(tokenCount);
+                        return;
+                    }
+                } catch (error) {
+                    console.error('Status check error:', error);
+                }
+
+                attempts++;
+                await new Promise(resolve => setTimeout(resolve, 10000)); // Wait 10 seconds
+            }
+
+            showError('Payment timeout. Please check your payment status and refresh the page.');
+        }
+
+        async function getInvoice(invoiceId) {
+            const response = await fetch(`https://amlogen-b481c.web.app/api/mayar/invoice/${invoiceId}`);
+            
+            if (!response.ok) {
+                throw new Error('Failed to get invoice');
+            }
+
+            return await response.json();
+        }
+
+        async function generateToken(tokenCount) {
+            try {
+                // Generate a unique token code
+                const tokenCode = generateTokenCode();
+                currentToken = tokenCode;
+                currentTokens = tokenCount;
+
+                // Display the token
+                document.getElementById('tokenCode').textContent = tokenCode;
+                document.getElementById('tokenDisplay').classList.add('show');
+
+                // Scroll to token display
+                document.getElementById('tokenDisplay').scrollIntoView({ behavior: 'smooth' });
+
+                showSuccess(`Successfully generated ${tokenCount} tokens!`);
+            } catch (error) {
+                console.error('Token generation error:', error);
+                showError('Failed to generate token. Please contact support.');
+            }
+        }
+
+        function generateTokenCode() {
+            // Generate a unique 32-character token
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let result = '';
+            for (let i = 0; i < 32; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+
+        async function copyToken() {
+            try {
+                await navigator.clipboard.writeText(currentToken);
+                showCopySuccess('Token copied to clipboard!');
+            } catch (error) {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = currentToken;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showCopySuccess('Token copied to clipboard!');
+            }
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success-message';
+            successDiv.textContent = message;
+            document.getElementById('tokenDisplay').appendChild(successDiv);
+            
+            setTimeout(() => {
+                successDiv.remove();
+            }, 5000);
+        }
+
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.textContent = message;
+            document.body.appendChild(errorDiv);
+            
+            setTimeout(() => {
+                errorDiv.remove();
+            }, 5000);
+        }
+
+        function showCopySuccess(message) {
+            const messageDiv = document.getElementById('copyMessage');
+            messageDiv.textContent = message;
+            messageDiv.className = 'success-message';
+            
+            setTimeout(() => {
+                messageDiv.textContent = '';
+                messageDiv.className = '';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
