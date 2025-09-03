@@ -341,6 +341,15 @@
             <div class="success-message" id="copyMessage"></div>
         </div>
 
+        <!-- Test Token Generation Button (for development) -->
+        <div style="text-align: center; margin: 20px 0; padding: 20px; background: rgba(255, 255, 255, 0.05); border-radius: 15px;">
+            <h4 style="color: #a0a0a0; margin-bottom: 15px;">🧪 Development Testing</h4>
+            <button class="copy-button" onclick="generateTestToken()" style="background: #10b981;">Generate Test Token</button>
+            <p style="margin: 10px 0 0 0; color: #a0a0a0; font-size: 0.8rem;">
+                Use this button to test token generation without payment
+            </p>
+        </div>
+
         <div class="footer">
             <p>© 2024 AmloGen. Secure payment processing powered by Mayar.</p>
             <p>For support, contact: support@amlogen.site</p>
@@ -529,6 +538,45 @@
                 messageDiv.textContent = '';
                 messageDiv.className = '';
             }, 3000);
+        }
+
+        async function generateTestToken() {
+            const tokenCount = 1; // Example token count for testing
+            const price = 2000; // Example price for testing
+
+            const button = event.target;
+            const originalText = button.textContent;
+            
+            // Disable button and show loading
+            button.disabled = true;
+            button.innerHTML = '<span class="loading"></span>Processing...';
+
+            try {
+                // Create customer data
+                const customerData = {
+                    name: 'Photoshop User',
+                    email: 'photoshop@amlogen.site',
+                    mobile: '+628000000000'
+                };
+
+                // Create invoice (simulated as if paid)
+                const invoice = await createInvoice(customerData, tokenCount, price);
+                
+                if (invoice.paymentUrl) {
+                    // Simulate payment completion
+                    await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate 2 seconds for payment
+                    await generateToken(tokenCount);
+                } else {
+                    throw new Error('No payment URL received for test');
+                }
+            } catch (error) {
+                console.error('Test token generation error:', error);
+                showError('Test token generation failed. Please try again.');
+            } finally {
+                // Re-enable button
+                button.disabled = false;
+                button.textContent = originalText;
+            }
         }
     </script>
 </body>
